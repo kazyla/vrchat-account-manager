@@ -1,0 +1,1 @@
+{ "name": "modules-natifs", "version": "1.0.0", "private": true, "description": "Modules natifs copiés dans native/ à côté de l'exe", "dependencies": { "@nut-tree-fork/nut-js": "4.2.6", "uiohook-napi": "1.5.4", "systray2": "2.1.4" } }

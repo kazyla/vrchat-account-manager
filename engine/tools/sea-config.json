@@ -1,0 +1,1 @@
+{ "main": "dist/app.js", "output": "dist/sea.blob", "disableExperimentalSEAWarning": true, "useCodeCache": false, "useSnapshot": false }

@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gestionnaire de comptes</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Écran de déverrouillage -->
+<main id="lock" class="lock">
+  <form id="lock-form" class="lock-card" autocomplete="off">
+    <h1>Gestionnaire de comptes</h1>
+    <p id="lock-hint" class="muted">Saisissez le mot de passe maître pour déchiffrer vos comptes.</p>
+    <label>Mot de passe maître
+      <input id="lock-pass" type="password" required minlength="8" autofocus>
+    </label>
+    <label id="lock-confirm-row" hidden>Confirmer le mot de passe maître
+      <input id="lock-pass2" type="password" minlength="8">
+    </label>
+    <p id="lock-error" class="error" role="alert"></p>
+    <button class="btn primary" type="submit" id="lock-submit">Déverrouiller</button>
+  </form>
+</main>
+
+<!-- Application -->
+<div id="app" class="app" hidden>
+  <header class="top">
+    <h1>Mes comptes</h1>
+    <span class="spacer"></span>
+    <span id="idle-left" class="muted small-text" title="Le coffre se verrouille tout seul après une période sans action"></span>
+    <button class="btn ghost" id="btn-calib">Calibration</button>
+    <button class="btn ghost" id="btn-settings">Réglages</button>
+    <button class="btn ghost" id="btn-lock">Verrouiller</button>
+  </header>
+
+  <div class="layout">
+    <aside class="side">
+      <ul id="account-list" class="account-list"></ul>
+      <button class="btn block" id="btn-add">Ajouter un compte</button>
+    </aside>
+    <section id="detail" class="detail" aria-live="polite"></section>
+  </div>
+
+  <section class="console" id="console">
+    <div class="console-head">
+      <strong>Journal</strong>
+      <span id="run-state" class="muted"></span>
+      <span class="spacer"></span>
+      <button class="btn danger small" id="btn-stop" disabled>Arrêter</button>
+      <button class="btn ghost small" id="btn-clear">Effacer</button>
+    </div>
+    <div id="log" class="log" role="log"></div>
+  </section>
+</div>
+
+<!-- Bandeau d'arrêt au milieu de l'écran pendant une connexion automatique -->
+<div id="run-overlay" class="run-overlay" role="alert" hidden>
+  <p class="run-title" id="run-title">Connexion en cours…</p>
+  <p class="run-step" id="run-step"></p>
+  <button class="btn danger stop-big" id="btn-stop-center">Arrêter maintenant</button>
+  <p class="muted small-text">Dans le jeu : appuyez sur <kbd>F9</kbd>, maintenez <kbd>Échap</kbd> 1 s ou bougez franchement la souris.</p>
+</div>
+
+<div id="toast" class="toast" role="status" hidden></div>
+
+<!-- Ajouter / modifier un compte -->
+<dialog id="dlg-account">
+  <form method="dialog" id="form-account" autocomplete="off">
+    <h2 id="account-title">Ajouter un compte</h2>
+    <label>Surnom local <input name="nickname" maxlength="60" placeholder="Ex. Compte principal"></label>
+    <label>Identifiant ou e-mail <input name="username" required maxlength="200"></label>
+    <label>Mot de passe
+      <span class="inline">
+        <input name="password" type="password" id="f-password">
+        <button type="button" class="btn small" data-toggle="f-password">Afficher</button>
+      </span>
+    </label>
+    <label>Clé OTP (base32 ou URL otpauth://)
+      <span class="inline">
+        <input name="totpInput" type="password" id="f-totp" placeholder="Facultatif">
+        <button type="button" class="btn small" data-toggle="f-totp">Afficher</button>
+      </span>
+    </label>
+    <label class="check" id="row-clear-totp" hidden><input type="checkbox" name="clearTotp"> Retirer la clé OTP enregistrée</label>
+    <p class="muted small-text" id="edit-hint" hidden>Laissez les champs secrets vides pour les conserver.</p>
+    <p class="error" id="account-error" role="alert"></p>
+    <div class="actions">
+      <button type="button" class="btn ghost" data-close>Annuler</button>
+      <button class="btn primary" id="account-save" value="save">Enregistrer</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Connexion API : code reçu par e-mail -->
+<dialog id="dlg-apicode">
+  <form method="dialog" id="form-apicode" autocomplete="off">
+    <h2>Connexion à l'API VRChat</h2>
+    <p class="muted">VRChat a envoyé un code à 6 chiffres par e-mail à ce compte. Saisissez-le pour terminer la connexion API.</p>
+    <label>Code <input name="code" inputmode="numeric" maxlength="6" required placeholder="123456"></label>
+    <p class="error" id="apicode-error" role="alert"></p>
+    <div class="actions">
+      <button type="button" class="btn ghost" data-close>Annuler</button>
+      <button class="btn primary" id="apicode-save" value="save">Valider</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Changer le pseudo -->
+<dialog id="dlg-name">
+  <form method="dialog" id="form-name" autocomplete="off">
+    <h2>Changer le pseudo</h2>
+    <p class="muted small-text" id="name-current"></p>
+    <label>Nouveau pseudo <input name="displayName" required minlength="3" maxlength="30"></label>
+    <p class="muted small-text">VRChat impose 3 à 30 caractères et un délai minimal entre deux changements.</p>
+    <div id="name-code-row" hidden>
+      <label>Code reçu par e-mail <input name="emailCode" inputmode="numeric" maxlength="6" placeholder="123456"></label>
+    </div>
+    <p class="error" id="name-error" role="alert"></p>
+    <div class="actions">
+      <button type="button" class="btn ghost" data-close>Fermer</button>
+      <button class="btn primary" id="name-save" value="save">Changer le pseudo</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Code reçu par e-mail pendant la connexion dans le jeu -->
+<dialog id="dlg-code">
+  <form method="dialog" id="form-code" autocomplete="off">
+    <h2>Code de vérification</h2>
+    <p class="muted" id="code-text">VRChat a envoyé un code à 6 chiffres par e-mail. Saisissez-le : la séquence reprend ensuite dans le jeu.</p>
+    <label>Code <input name="code" inputmode="numeric" maxlength="6" required placeholder="123456"></label>
+    <p class="error" id="code-error" role="alert"></p>
+    <div class="actions">
+      <button type="button" class="btn ghost" id="code-cancel" data-close>Annuler la connexion</button>
+      <button type="button" class="btn" id="code-use-totp" hidden>Utiliser ma clé TOTP</button>
+      <button class="btn primary" value="save">Envoyer le code</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Réglages -->
+<dialog id="dlg-settings" class="wide">
+  <form method="dialog" id="form-settings" autocomplete="off">
+    <h2>Réglages</h2>
+    <div class="grid">
+      <label class="span2">User-Agent de l'API (avec votre e-mail)
+        <input name="userAgent" maxlength="200">
+      </label>
+      <label class="check span2"><input type="checkbox" name="turbo"> Mode turbo : aucune pause entre les actions, clic dès que l'élément est détecté</label>
+      <label>Délai souris → clic en turbo (ms)
+        <input name="clickDelayMs" type="number" min="1" max="200" step="1">
+      </label>
+      <label>Vitesse hors turbo (1 = normale, 2 = deux fois plus rapide)
+        <input name="speed" type="number" min="0.5" max="10" step="0.5">
+      </label>
+      <label>Délai entre les actions (ms) <input name="actionDelayMs" type="number" min="50" max="5000" step="50"></label>
+      <label>Timeout par étape (ms) <input name="stepTimeoutMs" type="number" min="2000" max="120000" step="1000"></label>
+      <label>Seuil de reconnaissance (0,5 à 0,99) <input name="confidence" type="number" min="0.5" max="0.99" step="0.01"></label>
+      <label>Saisie du texte
+        <select name="inputMode">
+          <option value="paste">Presse-papiers + Ctrl+V</option>
+          <option value="type">Frappe caractère par caractère</option>
+        </select>
+      </label>
+      <label>Délai de frappe (ms) <input name="typingDelayMs" type="number" min="0" max="500" step="5"></label>
+      <label>Écran
+        <select name="screen" id="s-screen"><option value="auto">Automatique (fenêtre VRChat)</option></select>
+      </label>
+      <label>Titre exact de la fenêtre <input name="windowTitle"></label>
+      <label>Code TOTP : marge minimale (s) <input name="totpMinRemainingSec" type="number" min="1" max="15"></label>
+      <label>Verrouillage automatique après inactivité (minutes, 0 = jamais)
+        <input name="idleLockMinutes" type="number" min="0" max="1440" step="10">
+      </label>
+      <label>Délai avant de ranger la souris après un clic (ms)
+        <input name="parkDelayMs" type="number" min="0" max="1000" step="10">
+      </label>
+      <label>Pause du curseur après un clic avant de bouger (ms ; plus bas = plus rapide)
+        <input name="holdMs" type="number" min="0" max="200" step="5">
+      </label>
+      <label>Stabilité des menus animés avant clic (ms, 0 = désactivé)
+        <input name="settleMs" type="number" min="0" max="300" step="10">
+      </label>
+      <label>Écart minimal entre requêtes API (ms) <input name="apiMinIntervalMs" type="number" min="1000" max="30000" step="500"></label>
+      <label>Appui long sur Échap (ms) <input name="escLongPressMs" type="number" min="300" max="5000" step="100"></label>
+      <label>Arrêt si la souris bouge de plus de (px) <input name="mouseMoveThresholdPx" type="number" min="20" max="1000" step="10"></label>
+      <label class="check span2"><input type="checkbox" name="stopOnMouseMove"> Arrêt d'urgence si je déplace la souris pendant la séquence</label>
+    </div>
+    <p class="error" id="settings-error" role="alert"></p>
+    <div class="actions">
+      <button type="button" class="btn ghost" data-close>Annuler</button>
+      <button class="btn primary" value="save">Enregistrer</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Calibration : fenêtre flottante en bas de l'écran -->
+<dialog id="dlg-calib" class="popup" aria-label="Calibration">
+  <div class="calib-head">
+    <h2>Calibration</h2>
+    <button class="btn ghost small" id="calib-close">Fermer</button>
+  </div>
+  <div id="calib-live" class="calib-live" hidden>
+    <p id="calib-live-text">Démarrage…</p>
+    <button class="btn danger small" id="calib-stop">Arrêter</button>
+  </div>
+  <p class="muted small-text calib-intro">Pour chaque élément : mettez VRChat dans l'état indiqué, cliquez sur « Calibrer », placez la souris au centre de l'élément puis appuyez sur <kbd>F8</kbd>. L'image est enregistrée dans <code>templates/</code>.</p>
+  <ul id="calib-list" class="calib-list"></ul>
+</dialog>
+
+<script src="app.js"></script>
+</body>
+</html>
