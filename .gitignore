@@ -7,7 +7,8 @@ build/
 *.dll
 *.zip
 __pycache__/
-# never commit a real vault / settings / secrets (tests/fixtures/node-vault holds a TEST vault only)
+# never commit a vault, settings or secrets
+*.enc
 interface.ini
 config.json
 .env
