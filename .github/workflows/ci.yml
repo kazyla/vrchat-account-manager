@@ -1,0 +1,32 @@
+# Build of the native C++ application (vamcore.dll + GUI) with zig.
+# The repository uses SHA-256 object format, which actions/checkout does not
+# support yet, so the checkout is done by hand.
+name: build
+on: [push, pull_request, workflow_dispatch]
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout (SHA-256 repository)
+        shell: pwsh
+        run: |
+          git init -q --object-format=sha256 .
+          git remote add origin "https://github.com/${{ github.repository }}"
+          git fetch -q --depth 1 origin "${{ github.sha }}"
+          git checkout -q FETCH_HEAD
+      - run: python -m pip install ziglang==0.17.1
+      - name: Build vamcore.dll
+        working-directory: src/core
+        run: python -m ziglang c++ -target x86_64-windows-gnu -std=c++17 -O2 -shared -s vamcore.cpp vamcore.rc -o vamcore.dll -lbcrypt -lwinhttp -lole32 -lwindowscodecs -luser32 -lgdi32 -lshell32 -ladvapi32 -luuid
+      - name: Build GUI
+        working-directory: src/gui
+        run: python -m ziglang c++ -target x86_64-windows-gnu -std=c++17 -O2 -municode "-Wl,--subsystem,windows" -static -s main.cpp app.rc -o "VRC Account Manager.exe" -lcomctl32 -lshell32 -luser32 -lgdi32 -ladvapi32 -lcomdlg32 -lole32 -lmsimg32
+      - name: Package
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory out | Out-Null
+          Copy-Item src/core/vamcore.dll, "src/gui/VRC Account Manager.exe" out/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vrc-account-manager
+          path: out/
