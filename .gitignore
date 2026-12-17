@@ -1,0 +1,13 @@
+# build outputs
+dist/
+build/
+*.pdb
+*.lib
+*.exe
+*.dll
+*.zip
+__pycache__/
+# never commit a real vault / settings / secrets (tests/fixtures/node-vault holds a TEST vault only)
+interface.ini
+config.json
+.env

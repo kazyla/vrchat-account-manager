@@ -1,1 +1,0 @@
-{ "name": "outils-sea", "version": "1.0.0", "private": true, "description": "Node Windows officiel + postject pour fabriquer l'exe. npm install --force --os=win32 (sur Linux/Mac)" , "dependencies": { "node-win-x64": "22.23.5", "postject": "1.0.0-alpha.6" } }

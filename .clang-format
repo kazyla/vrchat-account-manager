@@ -1,0 +1,12 @@
+# Style C++ du projet : base Google, 2 espaces, lignes de 120 colonnes maximum.
+BasedOnStyle: Google
+ColumnLimit: 120
+IndentWidth: 2
+AccessModifierOffset: -1
+AllowShortFunctionsOnASingleLine: Inline
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+AllowShortLambdasOnASingleLine: Inline
+DerivePointerAlignment: false
+PointerAlignment: Left
+SortIncludes: false   # l'ordre des en-têtes Windows compte (windows.h avant les autres)

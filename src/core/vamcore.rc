@@ -1,0 +1,40 @@
+#include <windows.h>
+// Modèles intégrés (capturés en 1920x1080, interface VRChat en français), nommés d'après l'étape.
+gear RCDATA "templates/gear.png"
+expand RCDATA "templates/expand.png"
+switchAccount RCDATA "templates/switchAccount.png"
+confirmLogout RCDATA "templates/confirmLogout.png"
+emailPassword RCDATA "templates/emailPassword.png"
+usernameField RCDATA "templates/usernameField.png"
+passwordField RCDATA "templates/passwordField.png"
+loginButton RCDATA "templates/loginButton.png"
+codeField RCDATA "templates/codeField.png"
+codeSubmit RCDATA "templates/codeSubmit.png"
+formLabel RCDATA "templates/formLabel.png"
+emailResend RCDATA "templates/emailResend.png"
+codeFieldFocused RCDATA "templates/codeFieldFocused.png"
+totpOtherMethod RCDATA "templates/totpOtherMethod.png"
+VS_VERSION_INFO VERSIONINFO
+ FILEVERSION 3,1,0,0
+ PRODUCTVERSION 3,1,0,0
+ FILEOS VOS_NT_WINDOWS32
+ FILETYPE VFT_DLL
+BEGIN
+  BLOCK "StringFileInfo"
+  BEGIN
+    BLOCK "040904B0"
+    BEGIN
+      VALUE "FileDescription", "VRC Account Manager core engine"
+      VALUE "ProductName", "VRC Account Manager"
+      VALUE "FileVersion", "3.1.0.0"
+      VALUE "ProductVersion", "3.1.0.0"
+      VALUE "InternalName", "vamcore"
+      VALUE "OriginalFilename", "vamcore.dll"
+      VALUE "LegalCopyright", "Personal use"
+    END
+  END
+  BLOCK "VarFileInfo"
+  BEGIN
+    VALUE "Translation", 0x0409, 1200
+  END
+END

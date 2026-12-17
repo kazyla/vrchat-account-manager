@@ -1,0 +1,5 @@
+# Fins de ligne LF dans le dépôt (voir .editorconfig) ; fichiers binaires jamais modifiés.
+* text=auto eol=lf
+*.png binary
+*.ico binary
+*.enc binary

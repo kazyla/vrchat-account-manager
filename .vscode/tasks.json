@@ -1,0 +1,20 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Compiler (DLL + interface + installeur + portable)",
+      "type": "shell",
+      "command": "python scripts/build.py",
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "Lancer les tests",
+      "type": "shell",
+      "command": "python scripts/test.py",
+      "group": { "kind": "test", "isDefault": true },
+      "problemMatcher": []
+    },
+    { "label": "Générer les traductions", "type": "shell", "command": "python i18n/gen.py", "problemMatcher": [] }
+  ]
+}

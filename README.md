@@ -2,35 +2,45 @@
 
 **EN** · [FR](#fr) · [中文](#zh)
 
-A native Windows (Win32/C++) desktop app to manage several VRChat accounts and log into the VRChat desktop client automatically (screen recognition + clicks, TOTP codes, API-confirmed presence, display-name change). **Personal use only.**
+A native Windows desktop app (C++17 / Win32) to manage several VRChat accounts and log into the VRChat desktop client automatically (screen recognition + clicks, TOTP codes, API-confirmed presence, display-name change). **Personal use only.**
 
 * Bitwarden-style 3-pane UI, light / dark / follow-Windows theme
 * Languages: **English, Français, 简体中文** — follows the PC language by default, changeable in *Settings*
-* Secrets (password, OTP key, session) are encrypted with **AES-256-GCM** under a master password; never written in clear text, never logged
-* The hidden engine listens on `127.0.0.1` only; custom, identifiable User-Agent for the VRChat API
-* Installer + uninstaller (registered in *Apps & features*, per-user, no admin rights)
+* Secrets (password, OTP key, session) are encrypted with **AES-256-GCM** under a master password (scrypt); never written in clear text, never logged
+* 100 % native: the engine is a DLL (`vamcore.dll`) loaded in-process — no Node.js, no local server, no open port
+* Installer + uninstaller (per-user, no admin rights) and a portable version
 
-## Architecture
+## Layout
 | Folder | Content |
 |---|---|
-| `gui/` | C++17 Win32 interface (client of the engine API) |
-| `engine/` | Node.js engine (vault, VRChat API, automation) packaged as a Node SEA `engine.exe` |
-| `installer/` | `setup` / `uninstall` programs (own ZIP/inflate reader, no dependency) |
-| `i18n/` | Translation tables (FR → EN/ZH) and generators |
-| `res/` | Icons (`make_icons.py`) |
+| `src/core/` | Engine → `vamcore.dll`: vault, accounts, TOTP, VRChat API (WinHTTP), game automation (SendInput, screen capture, template matching), routes called by the GUI. `templates/` = built-in screen templates (embedded as resources) |
+| `src/gui/` | Win32 interface → `VRC Account Manager.exe` (unity build from `main.cpp`); `core_client.hpp` loads the DLL |
+| `src/common/` | `json.hpp`, shared by the engine and the GUI |
+| `src/installer/` | `setup` / `uninstall` programs (own ZIP/inflate reader) |
+| `i18n/` | Translation tables (FR → EN/ZH) and their generator `gen.py` |
+| `assets/` | Icons and their generator `make_icons.py` |
+| `scripts/` | `build.py` (full build), `test.py` (automated tests) |
+| `tests/` | Engine API, old-vault compatibility (`fixtures/`), image recognition, ZIP reader |
 
-## Build (any OS, no Windows needed to compile)
+## Build (any OS — only Python + `pip install ziglang`)
 ```sh
-pip install ziglang
-cd engine && npm install && (cd tools/sea && npm install --force --os=win32) && (cd tools/nat && npm install --force --os=win32)
-node tools/build.js win          # -> engine/dist/engine/engine.exe
-cd .. && python3 scripts/build.py # -> dist/VRC-Account-Manager-Setup.exe, dist/uninstall.exe
+python3 scripts/build.py
+# dist/VRC-Account-Manager/            VRC Account Manager.exe + vamcore.dll
+# dist/VRC-Account-Manager-Setup.exe   installer
+# dist/VRC-Account-Manager-Portable.zip
 ```
-See `engine/tools/build.js` for the exact Node version requirements.
-> The GUI and installer are cross-compiled; they have been compile-checked but must be tested on a real Windows machine.
+
+## Tests (Windows)
+```sh
+python3 scripts/test.py
+```
+Temporary data folders only (your real vault is never touched); no mouse/keyboard input is simulated.
+
+## Data
+`%APPDATA%\vrc-account-manager\` (`data\vault.enc`, `data\config.json`, `templates\`, `interface.ini`). Portable version: a `portable.txt` file next to the exe puts everything in `data\` beside it. Vaults created by the former Node.js versions (3.0.x) open unchanged.
 
 ## Adding a language
-Edit `i18n/table.py` (and `i18n/itable.py` for the installer): each row is `(French source, English, Chinese)`. Run `python3 scripts/build.py`. Strings with no entry stay in French. Engine log lines are still produced in French (error messages are translated when they match a table entry).
+Edit `i18n/table.py` (and `i18n/itable.py` for the installer): each row is `(French source, English, Chinese)`, then rebuild. Strings with no entry stay in French.
 
 ## Disclaimer
 Unofficial, not affiliated with VRChat Inc. Automating the client may be restricted by the VRChat Terms of Service: use at your own risk.
@@ -38,8 +48,11 @@ Unofficial, not affiliated with VRChat Inc. Automating the client may be restric
 ---
 <a id="fr"></a>
 ## Français
-Application Windows native pour gérer plusieurs comptes VRChat et se connecter automatiquement dans le client (reconnaissance d'écran, TOTP, statut confirmé par l'API). Usage personnel. Langues : français, anglais, chinois (langue du PC par défaut, modifiable dans *Réglages*). Coffre chiffré AES-256-GCM, moteur local sur 127.0.0.1. Compilation : voir *Build* ci-dessus. Les données sont dans `%APPDATA%\vrc-account-manager\` (l'ancien dossier `gestionnaire-comptes-vrchat` est renommé automatiquement au premier lancement).
+Application Windows 100 % native (C++/Win32) pour gérer plusieurs comptes VRChat et se connecter automatiquement dans le client (reconnaissance d'écran, TOTP, statut confirmé par l'API). Usage personnel. Le moteur est une DLL (`vamcore.dll`) chargée dans l'application : plus de Node.js, aucun serveur local, aucun port ouvert. Coffre chiffré AES-256-GCM. Compilation : `python scripts/build.py` ; tests : `python scripts/test.py`. Données : `%APPDATA%\vrc-account-manager\` (ou `data\` à côté de l'exe en version portable). Les coffres des anciennes versions s'ouvrent tels quels.
 
 <a id="zh"></a>
 ## 简体中文
-用于管理多个 VRChat 账号并自动登录游戏客户端的原生 Windows 应用（屏幕识别、TOTP、API 确认在线状态）。仅供个人使用。支持语言：简体中文、English、Français（默认跟随电脑语言，可在“设置”中更改）。保险库使用 AES-256-GCM 加密，引擎仅监听 127.0.0.1。构建方法见上方 *Build*。数据保存在 `%APPDATA%\vrc-account-manager\`（旧文件夹 `gestionnaire-comptes-vrchat` 会在首次启动时自动重命名）。
+用于管理多个 VRChat 账号并自动登录游戏客户端的纯原生 Windows 应用（C++/Win32；屏幕识别、TOTP、API 确认在线状态）。仅供个人使用。引擎为应用进程内加载的 DLL（`vamcore.dll`）：无需 Node.js，无本地服务器，无开放端口。保险库使用 AES-256-GCM 加密。构建：`python scripts/build.py`；测试：`python scripts/test.py`。数据保存在 `%APPDATA%\vrc-account-manager\`（便携版保存在 exe 旁的 `data\`）。旧版本的保险库可直接打开。
+
+## Contributing
+See [STYLE.md](STYLE.md) for code conventions. VS Code: accept the recommended extensions (`.vscode/`); *Run Build Task* / *Run Test Task* are preconfigured.
